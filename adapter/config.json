@@ -1,0 +1,14 @@
+{
+  "base": "Qwen/Qwen3.5-4B",
+  "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "sha256": "648f519dc984a1fb312b2e5d450b64b786cb90f0dc7e542df728d3f05eddfd74",
+  "grid": [
+    9,
+    16,
+    2560
+  ],
+  "compressed": 448,
+  "default_kib": 2048,
+  "fast": 2,
+  "slow": 14
+}
