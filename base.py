@@ -10,6 +10,7 @@ from PIL import Image
 from tokenizers import Tokenizer
 torch.set_num_threads(3)
 torch.manual_seed(130011)
+MODEL_DIR=Path(os.environ.get('DESKMATE_MODEL_DIR','model')).resolve()
 device='cuda'
 H,W,D=9,16,2560
 torch.cuda.set_per_process_memory_fraction(0.78,0)
@@ -46,7 +47,7 @@ class Base:
         from packed import load
         self.model=load()
         self.lm=self.model.model.language_model
-        self.tok=Tokenizer.from_file('model/tokenizer.json')
+        self.tok=Tokenizer.from_file(str(MODEL_DIR/'tokenizer.json'))
         self.choices=torch.tensor([self.ids(c)[0] for c in 'ABCD'],device=device)
         assert all(len(self.ids(c))==1 for c in 'ABCD')
         self.head=self.lm.embed_tokens(self.choices).detach()

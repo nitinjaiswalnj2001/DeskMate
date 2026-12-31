@@ -1,0 +1,71 @@
+--- a/src/daemon/ipc.rs
++++ b/src/daemon/ipc.rs
+@@ -687,6 +687,18 @@
+         };
+         return send(&mut stream, &response, MAX_RESPONSE).await;
+     }
++    if let Some(tx)=FIXTURE.get(){
++        match request {
++            IpcRequest::StatusCurrent=>(),
++            IpcRequest::Shell(req)=>{
++                let (out,rx)=tokio::sync::oneshot::channel();
++                tx.send((req,out)).map_err(|_|io::ErrorKind::BrokenPipe)?;
++                let reply=rx.await.map_err(|_|io::ErrorKind::BrokenPipe)?;
++                return send(&mut stream,&reply,MAX_RESPONSE).await;
++            },
++            _=>return Err(io::ErrorKind::PermissionDenied.into()),
++        }
++    }
+     // Keep the original v2 status shape and locale subset for legacy readers.
+     let current_status = matches!(request, IpcRequest::StatusCurrent);
+     let legacy_status_client = matches!(request, IpcRequest::Status);
+@@ -712,7 +724,11 @@
+         })
+     );
+     let mut response = server.request(request).await;
+-    if current_status && let IpcResponse::Status(status) = response {
++    if current_status && let IpcResponse::Status(mut status) = response {
++        if FIXTURE.get().is_some(){
++            status.shell_v1=true;
++            status.shell=Some(super::ShellStatus{selected:Some("recorded".into()),phase:"idle".into(),attachment:"none".into(),error:None});
++        }
+         return send(
+             &mut stream,
+             &CurrentReply {
+@@ -826,3 +842,19 @@
+         assert!(!format!("{reply:?}").contains("done"));
+     }
+ }
++
++type Ticket=(ShellRequest,tokio::sync::oneshot::Sender<IpcResponse>);
++static FIXTURE:std::sync::OnceLock<tokio::sync::mpsc::UnboundedSender<Ticket>>=std::sync::OnceLock::new();
++/// Dedicated named pipe only. No controller listener or frame tap.
++pub fn recorded_listener(path:PathBuf,server:DaemonServer)->io::Result<tokio::sync::mpsc::UnboundedReceiver<Ticket>>{
++    let mut listener=transport::Listener::bind(path,server.instance())?;
++    let (tx,rx)=tokio::sync::mpsc::unbounded_channel();
++    assert!(FIXTURE.set(tx).is_ok());
++    tokio::spawn(async move{
++        while let Ok(stream)=listener.accept().await{
++            let server=server.clone();
++            tokio::spawn(async move{let _=serve(stream,server).await;});
++        }
++    });
++    Ok(rx)
++}
+--- a/src/tui/foreground.rs
++++ b/src/tui/foreground.rs
+@@ -332,3 +332,14 @@
+         }
+     }
+ }
++
++impl Console {
++    pub fn recorded_start(&mut self,id:Uuid,prompt:String)->IpcRequest{
++        assert!(self.prompt.pending.is_none());
++        self.prompt.reply=None;
++        self.prompt.pending=Some(Pending::Starting(id));
++        IpcRequest::Shell(ShellRequest::Start{request_id:id,prompt})
++    }
++    pub fn recorded_poll(&mut self)->Option<IpcRequest>{self.prompt.read()}
++    pub fn recorded_text(&self)->Option<String>{self.prompt.reply.as_ref().map(|x|x.text().to_string())}
++}

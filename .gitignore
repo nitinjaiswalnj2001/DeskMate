@@ -18,3 +18,5 @@ dist/
 .cache/
 *.pem
 *.key
+.work/
+outputs/

@@ -2,7 +2,7 @@ from base import *
 import bitsandbytes as bnb
 from transformers import Qwen3_5ForConditionalGeneration,Qwen3_5Config
 def skeleton():
-    cfg=Qwen3_5Config.from_pretrained('model',local_files_only=True)
+    cfg=Qwen3_5Config.from_pretrained(MODEL_DIR,local_files_only=True)
     cfg._attn_implementation='sdpa'
     old=torch.get_default_dtype()
     try:
@@ -20,7 +20,7 @@ if __name__=='__main__':
     print('parameters',sum(p.numel() for p in m.parameters()))
     print([(n,b.shape,b.dtype) for n,b in m.named_buffers()])
     print([(n,type(x)) for n,x in m.named_modules() if 'rotary' in n])
-    keys=set(json.loads(Path('model/model.safetensors.index.json').read_text())['weight_map'])
+    keys=set(json.loads((MODEL_DIR/'model.safetensors.index.json').read_text())['weight_map'])
     print('missing/extra',set(dict(m.named_parameters()))-keys,[k for k in keys-set(dict(m.named_parameters())) if not k.startswith('mtp.')])
     print(m.model.language_model.config._attn_implementation,guard('end-probe'))
 
@@ -48,9 +48,9 @@ def load():
     expected=dict(m.named_parameters())
     needed=set(expected)
     stats=dict(parameters=sum(p.numel() for p in expected.values()),nf4=0,matrices=0,packed=0,metadata=0,dense=0,mmap=0)
-    index=json.loads(Path('model/model.safetensors.index.json').read_text())['weight_map']
+    index=json.loads((MODEL_DIR/'model.safetensors.index.json').read_text())['weight_map']
     for name in sorted(set(index.values())):
-        fn=Path('model',name)
+        fn=MODEL_DIR/name
         with fn.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==info['files'][name][1]
         with fn.open('rb') as sf:
             n=struct.unpack('<Q',sf.read(8))[0];assert n<5000000
