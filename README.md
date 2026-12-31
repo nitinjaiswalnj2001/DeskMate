@@ -4,8 +4,9 @@ Independent research prototype for read-only visual working memory, inspired by 
 
 ## Offline quick start
 
-Use Python 3.12 and a local PyTorch and safetensors installation. Run from this directory. The local export already contains the weights. Git excludes them. The trained adapter is not yet publicly distributed. After a Git checkout, the CPU and GPU demos require adapter.safetensors in adapter/. A separately published model package is planned.
+Use Python 3.12 and a local PyTorch and safetensors installation. Run from this directory. The local export already contains the weights. Git excludes them. The trained 5.4 MB adapter and model card are available at [Hugging Face: DeskMate-4B-Memory](https://huggingface.co/nitinjaiswal/DeskMate-4B-Memory). After checkout, download the pinned adapter into adapter/ before running either demo.
 
+    hf download nitinjaiswal/DeskMate-4B-Memory adapter.safetensors --revision 2f2365dd43f531becd18538a6ddfc9d1604c541d --local-dir adapter
     python -B smoke.py
 
 The CPU check uses artificial feature tensors and verifies the checksum, strict state loading, reproducibility, sensitivity to a changed middle frame and logical reset. It passed on the export host. It measures mechanism behavior only.
@@ -32,6 +33,6 @@ Small correlated forced-choice pilots. The model can guess from wording and conf
 
 ## Attribution and release checklist
 
-[DeskDive v0.5.2](https://github.com/lymvista/DeskDive/tree/629a2292328dca6d7052e32d193662d581e40d87) supplied the prior integration environment. See licenses/ for upstream MIT, Apache and NOTICE files. No DeskDive distribution is included. [Official Qwen](https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a) is Apache-2.0. See licenses/Qwen-LICENSE. [VideoCUA](https://huggingface.co/datasets/ServiceNow/VideoCUA) declares MIT. Development used sessions 45792, 45833 and 53179 at revision 6ecc530df848f916bf0d195c66823ef8363abb93. No recordings included. Dependencies retain their own terms. Upstream notices do not grant a project-wide license. Upstream files retain their original licenses. No separate open-source license has been selected for the new DeskMate code or adapter yet. Model distribution remains pending licensing review.
+[DeskDive v0.5.2](https://github.com/lymvista/DeskDive/tree/629a2292328dca6d7052e32d193662d581e40d87) supplied the prior integration environment. See licenses/ for upstream MIT, Apache and NOTICE files. No DeskDive distribution is included. [Official Qwen](https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a) is Apache-2.0. See licenses/Qwen-LICENSE. [VideoCUA](https://huggingface.co/datasets/ServiceNow/VideoCUA) declares MIT. Development used sessions 45792, 45833 and 53179 at revision 6ecc530df848f916bf0d195c66823ef8363abb93. No recordings included. Dependencies retain their own terms. Upstream notices do not grant a project-wide license. Upstream files retain their original licenses. No separate open-source license has been selected for the new DeskMate code or adapter yet. The adapter is publicly downloadable as a research preview without a separate open-source reuse license selected.
 
-The source preview excludes weights, recordings, caches and private data. The planned Hugging Face model package will contain only the adapter files, model card and applicable notices after distribution review. No model upload has been performed.
+The source preview excludes weights, recordings, caches and private data. The separate Hugging Face model package contains the adapter files, model card and Qwen license notice.
