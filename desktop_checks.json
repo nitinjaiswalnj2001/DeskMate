@@ -1,0 +1,14 @@
+[
+  {
+    "mode": "internal",
+    "answer": "Based on the provided images, here is the chronological view of the screen:\n\n1.  The first image shows the project status as \"READY\".\n2.  The second image shows the project status as \"BLOCKED\".\n3.  The third and final image shows the project status as \"READY\" again.\n\nTherefore, the current project status is **READY**. Earlier, it was",
+    "polls": 252,
+    "frames": 6
+  },
+  {
+    "mode": "ollama",
+    "answer": "Based on the provided screenshots, here's a brief chronological analysis of your screen views:\n\n- **Earlier View:** The first image shows that the \"Design review\" task had a status of `READY`. This indicates you were ready to proceed with this part of your project.\n\n- **Current View (Last Image):** In the final screenshot, the same \"Design review\" card now displays a different status: `BLOCKED`. This means an issue has arisen and is preventing further progress on that specific task.",
+    "polls": 295,
+    "frames": 6
+  }
+]

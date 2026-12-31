@@ -69,7 +69,7 @@ class Base:
         v=self.model.get_image_features(pixel_values=pix,image_grid_thw=grid).pooler_output[0]
         assert v.shape==(H*W,D) and torch.isfinite(v).all()
         return v.detach()
-    def forward(self,images,q=None,cache=None,offset=0,init=True,save=False):
+    def forward(self,images,q=None,cache=None,offset=0,init=True,save=False,hidden=False):
         # Four position rows: text for masks plus temporal, height, width for mRoPE.
         chunks=[];pos=[];n=cache.get_seq_length() if cache is not None else 0
         def text(x):
@@ -96,6 +96,7 @@ class Base:
         else:
             self.lm.eval()
         y=self.lm(inputs_embeds=x,position_ids=p,past_key_values=cache,use_cache=save)
+        if hidden:return y.last_hidden_state[0,-1],y.past_key_values,offset,x.shape[1]
         logits=F.linear(y.last_hidden_state[0,-1],self.head).float()
         if not save:assert y.past_key_values is None
         return logits,y.past_key_values,offset,x.shape[1]
